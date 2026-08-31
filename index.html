@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Задать вопрос</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 20% 30%, #0b0f1f, #060a13);
+      padding: 1.5rem;
+    }
+    .card {
+      background: rgba(18, 26, 40, 0.7);
+      backdrop-filter: blur(14px);
+      border-radius: 40px;
+      padding: 2.8rem 2.5rem;
+      max-width: 520px;
+      width: 100%;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.04);
+    }
+    h1 {
+      color: #f0f4ff;
+      font-size: 2rem;
+      margin-bottom: 0.3rem;
+    }
+    .sub {
+      color: #a0b6d9;
+      margin-bottom: 2rem;
+      padding-left: 1rem;
+      border-left: 3px solid #7aa9ff;
+    }
+    label {
+      color: #c6d6f0;
+      display: block;
+      margin: 1.5rem 0 0.4rem;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      border-radius: 16px;
+      border: 1.5px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.04);
+      color: #f0f4ff;
+      font-size: 1rem;
+      font-family: inherit;
+      outline: none;
+      transition: 0.2s;
+      box-sizing: border-box;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: #7aa9ff;
+      background: rgba(255,255,255,0.07);
+      box-shadow: 0 0 0 4px rgba(122,169,255,0.15);
+    }
+    input::placeholder, textarea::placeholder { color: #6b7f9e; }
+    textarea { min-height: 120px; resize: vertical; }
+    select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%237a90b3' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+      background-size: 12px;
+      cursor: pointer;
+      padding-right: 2.5rem;
+    }
+    select option { background: #1a243a; }
+    .hint { color: #7a90b3; font-size: 0.8rem; margin-top: 0.2rem; }
+    button {
+      width: 100%;
+      padding: 1rem;
+      margin-top: 2rem;
+      background: linear-gradient(135deg, #4f8cff, #6a4eff);
+      border: none;
+      border-radius: 60px;
+      color: white;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 8px 28px rgba(79,140,255,0.3);
+    }
+    button:hover { transform: scale(1.02); box-shadow: 0 12px 36px rgba(79,140,255,0.45); }
+    button:active { transform: scale(0.97); }
+    .message { margin-top: 1.5rem; padding: 0.8rem 1rem; border-radius: 16px; display: none; }
+    .message.success { display: block; background: rgba(0,200,100,0.12); color: #9dffb8; border: 1px solid rgba(0,200,100,0.2); }
+    .message.error { display: block; background: rgba(255,70,70,0.12); color: #ff9a9a; border: 1px solid rgba(255,70,70,0.2); }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h1>Задать вопрос (by: quartess)</h1>
+  <div class="sub">Отвечу вам в ближайшее время</div>
+
+  <form action="https://formspree.io/f/myeykjdk" method="POST">
+    <input type="hidden" name="_subject" value="Новый вопрос" />
+
+    <label for="topic">Тема</label>
+    <select id="topic" name="topic">
+      <option>Общий</option>
+      <option>Технический</option>
+      <option>Другое</option>
+    </select>
+
+    <label for="name">Ваше имя</label>
+    <input type="text" id="name" name="name" required placeholder="Иван Петров" />
+
+    <label for="email">Email для ответа</label>
+    <input type="email" id="email" name="email" required placeholder="ivan@example.com" />
+    <div class="hint">Отправлю ответ именно на этот адрес</div>
+
+    <label for="question">Ваш вопрос</label>
+    <textarea id="question" name="question" required placeholder="Опишите подробнее..."></textarea>
+
+    <button type="submit">Отправить</button>
+  </form>
+
+  <div id="formMessage" class="message"></div>
+</div>
+
+<script>
+  (function() {
+    const form = document.querySelector('form');
+    const msg = document.getElementById('formMessage');
+
+    form.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      msg.className = 'message';
+      msg.textContent = '';
+
+      const data = new FormData(form);
+
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          body: data,
+          headers: { 'Accept': 'application/json' }
+        });
+        const json = await res.json();
+
+        if (res.ok && json.ok) {
+          msg.className = 'message success';
+          msg.textContent = '✅ Вопрос отправлен! Ответ придёт на почту.';
+          form.reset();
+        } else {
+          msg.className = 'message error';
+          msg.textContent = '❌ ' + (json.error || 'Ошибка отправки. Попробуйте позже.');
+        }
+      } catch {
+        msg.className = 'message error';
+        msg.textContent = '❌ Ошибка сети. Проверьте подключение.';
+      }
+    });
+  })();
+</script>
+
+</body>
+</html>
